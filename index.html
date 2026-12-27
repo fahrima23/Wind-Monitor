@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WindMonitor | Dasbor Pemantauan Angin</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Library untuk membuat grafik -->
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">W</div>
+            <span>WindMonitor</span>
+        </div>
+
+        <div class="menu-label">MENU UTAMA</div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                <span>▦</span> Beranda
+            </a>
+
+            <a href="#analytics" class="nav-link" data-section="analytics">
+                <span>▥</span> Analisis
+            </a>
+
+            <a href="#history" class="nav-link" data-section="history">
+                <span>◷</span> Riwayat Data
+            </a>
+
+            <a href="#devices" class="nav-link" data-section="devices">
+                <span>▣</span> Perangkat
+            </a>
+
+            <a href="#settings" class="nav-link" data-section="settings">
+                <span>⚙</span> Pengaturan
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-label">STATUS SISTEM</div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                Mode Prototipe
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Beranda</h1>
+                <p id="pageSubtitle">Sistem Pemantauan Kecepatan Angin</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="unit-toggle" role="group" aria-label="Pilih satuan kecepatan angin">
+                    <button type="button" class="unit-btn active" data-unit="ms" aria-pressed="true">m/s</button>
+                    <button type="button" class="unit-btn" data-unit="kmh" aria-pressed="false">km/h</button>
+                </div>
+                <span class="demo-label" id="connectionLabel">MEMUAT...</span>
+                <div class="profile">WM</div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="tab-section active">
+
+            <div id="windAlertBanner" class="wind-alert-banner" role="alert" hidden>
+                <span class="alert-icon" aria-hidden="true">⚠</span>
+                <div class="alert-content">
+                    <strong>Peringatan Kecepatan Angin Tinggi</strong>
+                    <span id="windAlertText">Kecepatan angin saat ini melebihi ambang batas.</span>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Ringkasan</h2>
+                    <p>Ringkasan pengukuran hari ini (WIB)</p>
+                </div>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Kecepatan Saat Ini</span>
+                        <span class="stat-icon">↗</span>
+                    </div>
+                    <div class="stat-value">
+                        <strong id="currentSpeed">-</strong>
+                        <span class="speed-unit">m/s</span>
+                    </div>
+                    <div class="stat-meta">
+                        <p>Pengukuran terakhir</p>
+                        <span id="beaufortBadge" class="beaufort-badge beaufort-empty">Menunggu data</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Kecepatan Rata-rata</span>
+                        <span class="stat-icon">∅</span>
+                    </div>
+                    <div class="stat-value">
+                        <strong id="averageSpeed">-</strong>
+                        <span class="speed-unit">m/s</span>
+                    </div>
+                    <p>Rata-rata hari ini</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Kecepatan Maksimum</span>
+                        <span class="stat-icon">↑</span>
+                    </div>
+                    <div class="stat-value">
+                        <strong id="maximumSpeed">-</strong>
+                        <span class="speed-unit">m/s</span>
+                    </div>
+                    <p>Tertinggi hari ini</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Kecepatan Minimum</span>
+                        <span class="stat-icon">↓</span>
+                    </div>
+                    <div class="stat-value">
+                        <strong id="minimumSpeed">-</strong>
+                        <span class="speed-unit">m/s</span>
+                    </div>
+                    <p>Terendah hari ini</p>
+                </div>
+
+            </div>
+
+            <!-- CHART -->
+            <div class="content-card chart-card">
+                <div class="card-heading">
+                    <div>
+                        <h3>Grafik Kecepatan Angin</h3>
+                        <p>Grafik kecepatan angin hari ini</p>
+                    </div>
+
+                    <select id="periodFilter">
+                        <option value="10">Per 10 Menit</option>
+                        <option value="60">Per Jam</option>
+                    </select>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="windChart"></canvas>
+                </div>
+            </div>
+
+            <!-- HISTORY -->
+            <div class="content-card">
+                <div class="card-heading">
+                    <div>
+                        <h3>Pengukuran Terbaru</h3>
+                        <p>Data pengukuran terbaru</p>
+                    </div>
+
+                    <a href="#history" class="text-link" data-section="history">Lihat semua</a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>ID Perangkat</th>
+                                <th>Kecepatan Angin</th>
+                                <th>Waktu Rekam</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="measurementTable">
+                            <tr>
+                                <td colspan="4">Memuat data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        
+<!-- ANALYTICS -->
+<section id="analytics" class="analytics-section tab-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Analisis</h2>
+            <p>Analisis statistik hasil pengukuran kecepatan angin</p>
+        </div>
+    </div>
+
+    <!-- FILTER PERIODE -->
+    <div class="content-card analytics-filter-card">
+
+        <div class="card-heading">
+            <div>
+                <h3>Periode Analisis</h3>
+                <p>Pilih periode untuk melihat statistik pengukuran</p>
+            </div>
+        </div>
+
+        <div class="analytics-filter-row">
+            <div class="filter-group">
+                <label for="analyticsPeriod">Periode Statistik</label>
+
+                <select id="analyticsPeriod">
+                    <option value="hour">Per Jam (Harian)</option>
+                    <option value="day" selected>Per Hari (Bulanan)</option>
+                    <option value="month">Per Bulan (Tahunan)</option>
+                </select>
+            </div>
+
+            <div class="filter-group" id="analyticsDateGroup" hidden>
+                <label for="analyticsDate">Pilih Tanggal</label>
+                <input type="date" id="analyticsDate">
+            </div>
+
+            <div class="filter-group" id="analyticsMonthGroup">
+                <label for="analyticsMonth">Pilih Bulan &amp; Tahun</label>
+                <input type="month" id="analyticsMonth">
+            </div>
+
+            <div class="filter-group" id="analyticsYearGroup" hidden>
+                <label for="analyticsYear">Pilih Tahun</label>
+                <input type="number" id="analyticsYear" min="2020" max="2100" step="1" placeholder="2026">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STATISTIK UTAMA -->
+    <div class="stats-grid analytics-stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Total Pengukuran</span>
+                <span class="stat-icon">▤</span>
+            </div>
+
+            <div class="stat-value">
+                <strong id="analyticsTotal">0</strong>
+                <span>Data</span>
+            </div>
+
+            <p>Jumlah data pengukuran</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Kecepatan Rata-rata</span>
+                <span class="stat-icon">∅</span>
+            </div>
+
+            <div class="stat-value">
+                <strong id="analyticsAverage">0.0</strong>
+                <span class="speed-unit">m/s</span>
+            </div>
+
+            <p>Rata-rata kecepatan angin</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Kecepatan Maksimum</span>
+                <span class="stat-icon">↑</span>
+            </div>
+
+            <div class="stat-value">
+                <strong id="analyticsMaximum">0.0</strong>
+                <span class="speed-unit">m/s</span>
+            </div>
+
+            <p>Kecepatan tertinggi</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Kecepatan Minimum</span>
+                <span class="stat-icon">↓</span>
+            </div>
+
+            <div class="stat-value">
+                <strong id="analyticsMinimum">0.0</strong>
+                <span class="speed-unit">m/s</span>
+            </div>
+
+            <p>Kecepatan terendah</p>
+        </div>
+
+    </div>
+
+    <!-- GRAFIK ANALISIS -->
+    <div class="content-card chart-card">
+
+        <div class="card-heading">
+            <div>
+                <h3 id="analyticsChartTitle">
+                    Rata-rata Kecepatan Angin Harian
+                </h3>
+
+                <p>
+                    Grafik rata-rata hasil pengukuran berdasarkan periode
+                </p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="analyticsChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+
+        
+<!-- DATA HISTORY -->
+<section id="history" class="history-section tab-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Riwayat Data</h2>
+            <p>Riwayat pengukuran kecepatan angin</p>
+        </div>
+    </div>
+
+    <div class="content-card">
+
+        <!-- FILTER TANGGAL -->
+        <div class="history-filter">
+
+            <div class="filter-group">
+                <label for="startDate">Tanggal Mulai</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div class="filter-group">
+                <label for="endDate">Tanggal Selesai</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <div class="filter-actions">
+                <button id="filterButton" type="button">
+                    Filter
+                </button>
+
+                <button id="resetButton" type="button">
+                    Reset
+                </button>
+
+                <button id="exportButton" type="button">
+                    Ekspor CSV
+                </button>
+            </div>
+
+        </div>
+
+        <!-- INFORMASI JUMLAH DATA -->
+        <div class="history-info">
+            Jumlah data ditemukan:
+            <strong id="totalRecords">0</strong>
+        </div>
+
+        <!-- TABEL RIWAYAT -->
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>ID Perangkat</th>
+                        <th>Kecepatan Angin</th>
+                        <th>Waktu Rekam</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable">
+                    <tr>
+                        <td colspan="4">Belum ada data.</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- KONTROL PAGINATION DATA HISTORY -->
+        <div class="history-pagination" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:16px;">
+            <span id="historyPageInfo" aria-live="polite">Halaman 1 dari 1</span>
+            <div style="display:flex; gap:8px;">
+                <button id="historyPreviousButton" type="button" disabled>Sebelumnya</button>
+                <button id="historyNextButton" type="button" disabled>Berikutnya</button>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<section id="devices" class="placeholder-section tab-section">
+    <div class="section-heading">
+        <div>
+            <h2>Perangkat</h2>
+            <p>Status koneksi perangkat pemantauan</p>
+        </div>
+    </div>
+
+    <div class="content-card device-status-card">
+        <div class="card-heading">
+            <div>
+                <h3 id="deviceDisplayName">ESP32 Wind Sensor</h3>
+                <p>ID Perangkat: ESP32-001</p>
+                <p id="deviceDisplayDescription" class="device-description">Sensor anemometer berbasis ESP32 dengan mode Deep Sleep</p>
+            </div>
+
+            <span id="deviceStatus" class="status-badge status-offline">
+                NONAKTIF
+            </span>
+        </div>
+
+        <div class="device-details">
+            <div>
+                <span>Perangkat</span>
+                <strong>ESP32</strong>
+            </div>
+
+            <div>
+                <span>Lokasi</span>
+                <strong id="deviceDisplayLocation">Lokasi Pengujian</strong>
+            </div>
+
+            <div>
+                <span>Interval Pengiriman</span>
+                <strong>5 menit (Mode Deep Sleep)</strong>
+            </div>
+
+            <div>
+                <span>Terakhir Menerima Data</span>
+                <strong id="lastDataReceived">Belum ada data</strong>
+            </div>
+        </div>
+    </div>
+
+                
+</section>
+
+        <section id="settings" class="settings-section tab-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Pengaturan</h2>
+                    <p>Konfigurasi perangkat, ambang batas, dan preferensi dasbor</p>
+                </div>
+            </div>
+
+            <div class="settings-grid">
+                <!-- CARD 1: KONFIGURASI PERANGKAT -->
+                <div class="content-card settings-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Konfigurasi Perangkat</h3>
+                            <p>Identitas dan lokasi perangkat pemantauan</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-fields">
+                        <div class="settings-field">
+                            <label for="settingDeviceId">ID Perangkat</label>
+                            <input type="text" id="settingDeviceId" value="ESP32-001" readonly>
+                            <small>ID perangkat terhubung dengan aturan keamanan RLS Supabase.</small>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingDeviceName">Nama Perangkat</label>
+                            <input type="text" id="settingDeviceName" placeholder="ESP32 Wind Sensor">
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingDeviceLocation">Lokasi Perangkat</label>
+                            <input type="text" id="settingDeviceLocation" placeholder="Lokasi Pengujian">
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingDeviceDescription">Deskripsi Perangkat</label>
+                            <textarea id="settingDeviceDescription" rows="3" placeholder="Sensor anemometer berbasis ESP32 dengan mode Deep Sleep"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: TRANSMISI & AMBANG BATAS -->
+                <div class="content-card settings-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Transmisi &amp; Ambang Batas</h3>
+                            <p>Pengaturan koneksi mode deep sleep dan batas peringatan angin</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-fields">
+                        <div class="settings-field">
+                            <label for="settingSendInterval">Interval Pengiriman Data</label>
+                            <input type="text" id="settingSendInterval" value="5 Menit - Mode Deep Sleep" readonly>
+                            <small>Ditetapkan di firmware ESP32 untuk efisiensi daya.</small>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingOfflineTimeout">Batas Waktu Nonaktif (menit)</label>
+                            <input type="number" id="settingOfflineTimeout" min="1" max="1440" step="1" value="7">
+                            <small>Batas toleransi sebelum status berubah menjadi NONAKTIF.</small>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingAlertThreshold">
+                                Ambang Batas Peringatan Angin (<span id="settingAlertUnit">m/s</span>)
+                            </label>
+                            <input type="number" id="settingAlertThreshold" min="0" max="500" step="0.1" value="8.0">
+                            <small>Banner peringatan tampil di Beranda jika Kecepatan Saat Ini &ge; ambang batas.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 3: PREFERENSI TAMPILAN & DATA -->
+                <div class="content-card settings-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Preferensi Tampilan &amp; Data</h3>
+                            <p>Preferensi tampilan grafik, satuan, dan tabel riwayat</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-fields">
+                        <div class="settings-field">
+                            <label for="settingDefaultUnit">Satuan Tampilan Default</label>
+                            <select id="settingDefaultUnit">
+                                <option value="ms">m/s (Meter per detik)</option>
+                                <option value="kmh">km/h (Kilometer per jam)</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingDefaultChartPeriod">Periode Grafik Default</label>
+                            <select id="settingDefaultChartPeriod">
+                                <option value="10">Per 10 Menit</option>
+                                <option value="60">Per Jam</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingAutoRefresh">Interval Pembaruan Otomatis</label>
+                            <select id="settingAutoRefresh">
+                                <option value="60000">1 Menit</option>
+                                <option value="300000">5 Menit</option>
+                                <option value="0">Manual / Nonaktif</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingHistoryRows">Baris per Halaman Riwayat</label>
+                            <select id="settingHistoryRows">
+                                <option value="20">20 baris</option>
+                                <option value="50">50 baris</option>
+                                <option value="100">100 baris</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="settingTimezone">Zona Waktu</label>
+                            <input type="text" id="settingTimezone" value="WIB / Asia/Jakarta - Format 24 Jam" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 4: INFORMASI SISTEM -->
+                <div class="content-card settings-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Informasi Sistem</h3>
+                            <p>Status koneksi database dan informasi aplikasi</p>
+                        </div>
+                    </div>
+
+                    <div class="system-info-list">
+                        <div class="system-info-item">
+                            <span>Koneksi Database</span>
+                            <span id="settingDbStatus" class="status-badge status-neutral">Memeriksa...</span>
+                        </div>
+
+                        <div class="system-info-item">
+                            <span>Sinkronisasi Terakhir</span>
+                            <strong id="settingLastSync">Belum ada sinkronisasi</strong>
+                        </div>
+
+                        <div class="system-info-item">
+                            <span>Versi Aplikasi</span>
+                            <strong id="settingAppVersion">v1.0.0-beta (Prototipe)</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button type="button" id="resetSettingsButton" class="btn-secondary">Kembalikan Default</button>
+                <button type="button" id="saveSettingsButton" class="btn-primary">Simpan Pengaturan</button>
+            </div>
+        </section>
+
+        <div id="settingsToast" class="settings-toast" role="status" aria-live="polite" hidden></div>
+
+        <footer>
+            WindMonitor © 2026 | Sistem Pemantauan Kecepatan Angin
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- Library Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Library Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Konfigurasi koneksi Supabase -->
+<script src="assets/js/supabase.js"></script>
+
+<!-- Logika dashboard -->
+<script src="assets/js/app.js"></script>
+</body>
+</html>
