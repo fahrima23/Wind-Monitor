@@ -81,8 +81,3 @@ Wind-Monitor/
 ## Lisensi & Catatan
 
 Proyek ini dibuat untuk keperluan penelitian dan pengembangan akademik. Data yang ditampilkan pada versi prototipe saat ini merupakan data simulasi untuk keperluan pengujian fungsional dashboard sebelum perangkat keras dipasang di lapangan.
-
----
-
-
-```
