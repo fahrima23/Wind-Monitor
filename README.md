@@ -1,4 +1,4 @@
-# WindMonitor — Sistem Pemantauan Kecepatan Angin Berbasis IoT
+Markdown# WindMonitor — Sistem Pemantauan Kecepatan Angin Berbasis IoT
 
 Dashboard web pemantauan kecepatan angin secara *real-time* yang dirancang untuk integrasi dengan mikrokontroler **ESP32** dan sensor **anemometer**. Data pengukuran dikirim secara berkala melalui Wi-Fi ke **Supabase Database** dan divisualisasikan pada antarmuka web responsif menggunakan **Chart.js**.
 
@@ -29,3 +29,10 @@ Proyek ini dikembangkan sebagai bagian dari penelitian skripsi di bidang Teknik 
 
 ```text
 Sensor Anemometer ──▶ ESP32 (Wi-Fi, interval 5 menit / Deep Sleep) ──▶ Supabase Database ──▶ Web Dashboard (GitHub Pages)
+Strategi Pengiriman DataInterval pengiriman data ditetapkan setiap 5 menit (dikombinasikan dengan rencana mode deep sleep pada ESP32) untuk:Menghemat konsumsi daya pada node sensor di lapangan.Menjaga efisiensi kapasitas database (288 baris/hari per perangkat dibandingkan 17.280 baris/hari pada interval 5 detik).Teknologi yang DigunakanFrontend: HTML5, CSS3, JavaScript (Vanilla)Visualisasi Grafik: Chart.jsBackend & Database: Supabase (PostgreSQL, fungsi RPC, dan Row Level Security / RLS)Hosting: GitHub PagesPerangkat Keras (Tahap Pengembangan Berikutnya): ESP32 & Sensor AnemometerStruktur ProyekWind-Monitor/
+├── assets/
+│   ├── css/          # Styling dashboard responsif
+│   └── js/           # Logika aplikasi & integrasi Supabase
+├── index.html        # Halaman utama dashboard
+└── README.md         # Dokumentasi repository
+Status Pengembangan[x] Perancangan database Supabase & aturan keamanan RLS[x] Pengembangan dashboard web responsif (Beranda, Analisis, Riwayat Data, Perangkat, Pengaturan)[x] Pengujian tampilan & filter dengan data simulasi 30 hari (interval 5 menit)[x] Publikasi live demo melalui GitHub Pages[ ] Perakitan perangkat keras & pemrograman firmware ESP32[ ] Pengujian lapangan & pengambilan data pengukuran aktualLisensi & CatatanProyek ini dibuat untuk keperluan penelitian dan pengembangan akademik. Data yang ditampilkan pada versi prototipe saat ini merupakan data simulasi untuk keperluan pengujian fungsional dashboard sebelum perangkat keras dipasang di lapangan.
