@@ -29,6 +29,8 @@ Proyek ini dikembangkan sebagai bagian dari penelitian skripsi di bidang Teknik 
 
 ```text
 Sensor Anemometer ──▶ ESP32 (Wi-Fi, interval 5 menit / Deep Sleep) ──▶ Supabase Database ──▶ Web Dashboard (GitHub Pages)
+
+---
 Strategi Pengiriman DataInterval pengiriman data ditetapkan setiap 5 menit (dikombinasikan dengan rencana mode deep sleep pada ESP32) untuk:Menghemat konsumsi daya pada node sensor di lapangan.Menjaga efisiensi kapasitas database (288 baris/hari per perangkat dibandingkan 17.280 baris/hari pada interval 5 detik).Teknologi yang DigunakanFrontend: HTML5, CSS3, JavaScript (Vanilla)Visualisasi Grafik: Chart.jsBackend & Database: Supabase (PostgreSQL, fungsi RPC, dan Row Level Security / RLS)Hosting: GitHub PagesPerangkat Keras (Tahap Pengembangan Berikutnya): ESP32 & Sensor AnemometerStruktur ProyekWind-Monitor/
 ├── assets/
 │   ├── css/          # Styling dashboard responsif
